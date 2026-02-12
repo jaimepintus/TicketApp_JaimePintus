@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="it">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Nuovo Ticket</title></head>
+<body>
+  <h1>Nuovo ticket</h1>
+  <form id="ticketForm">
+    <label>Titolo <input id="title" maxlength="120" required></label><br>
+    <label>Descrizione <textarea id="description" maxlength="2000" required></textarea></label><br>
+    <button type="submit">Apri ticket</button>
+  </form>
+  <p id="message"></p>
+  <a href="/dashboard.html">Torna dashboard</a>
+  <script src="/app.js"></script>
+  <script>
+    TicketApp.requireAuth();
+    const form = document.getElementById('ticketForm');
+    const message = document.getElementById('message');
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const title = document.getElementById('title').value.trim();
+      const description = document.getElementById('description').value.trim();
+      if (!title || title.length > 120 || !description || description.length > 2000) {
+        TicketApp.safeText(message, 'Input non valido');
+        return;
+      }
+      try {
+        await TicketApp.request('/api/tickets', { method: 'POST', body: JSON.stringify({ title, description }) });
+        window.location.href = '/dashboard.html';
+      } catch (error) {
+        TicketApp.safeText(message, error.message);
+      }
+    });
+  </script>
+</body>
+</html>

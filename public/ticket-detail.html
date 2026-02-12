@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="it">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dettaglio Ticket</title></head>
+<body>
+  <h1>Dettaglio ticket</h1>
+  <p id="ticketTitle"></p>
+  <p id="ticketDescription"></p>
+  <p id="ticketStatus"></p>
+  <h2>Note admin</h2>
+  <ul id="notes"></ul>
+  <a href="/dashboard.html">Dashboard</a>
+  <script src="/app.js"></script>
+  <script>
+    TicketApp.requireAuth();
+    const params = new URLSearchParams(window.location.search);
+    const id = Number(params.get('id'));
+    const title = document.getElementById('ticketTitle');
+    const desc = document.getElementById('ticketDescription');
+    const status = document.getElementById('ticketStatus');
+    const notes = document.getElementById('notes');
+
+    async function load() {
+      try {
+        const ticket = await TicketApp.request(`/api/tickets/${id}`);
+        TicketApp.safeText(title, ticket.title);
+        TicketApp.safeText(desc, ticket.description);
+        TicketApp.safeText(status, `Stato: ${ticket.status}`);
+        notes.innerHTML = '';
+        (ticket.notes || []).forEach((item) => {
+          const li = document.createElement('li');
+          TicketApp.safeText(li, `[${item.admin_username}] ${item.note}`);
+          notes.appendChild(li);
+        });
+      } catch (error) {
+        TicketApp.safeText(title, error.message);
+      }
+    }
+
+    load();
+  </script>
+</body>
+</html>

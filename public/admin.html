@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="it">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Admin Panel</title></head>
+<body>
+  <h1>Pannello Admin</h1>
+  <p id="message"></p>
+  <ul id="tickets"></ul>
+  <a href="/dashboard.html">Dashboard</a>
+  <script src="/app.js"></script>
+  <script>
+    TicketApp.requireAuth();
+    const ticketsEl = document.getElementById('tickets');
+    const message = document.getElementById('message');
+
+    async function load() {
+      try {
+        const me = await TicketApp.request('/api/auth/me');
+        if (me.role !== 'ADMIN') {
+          TicketApp.safeText(message, 'Accesso negato');
+          return;
+        }
+        const tickets = await TicketApp.request('/api/tickets');
+        ticketsEl.innerHTML = '';
+        tickets.forEach((ticket) => {
+          const li = document.createElement('li');
+          const span = document.createElement('span');
+          TicketApp.safeText(span, `#${ticket.id} ${ticket.title} (${ticket.status}) `);
+
+          const select = document.createElement('select');
+          ['OPEN', 'IN_PROGRESS', 'CLOSED'].forEach((value) => {
+            const option = document.createElement('option');
+            option.value = value;
+            option.selected = value === ticket.status;
+            TicketApp.safeText(option, value);
+            select.appendChild(option);
+          });
+
+          const button = document.createElement('button');
+          TicketApp.safeText(button, 'Aggiorna');
+          button.addEventListener('click', async () => {
+            try {
+              await TicketApp.request(`/api/tickets/${ticket.id}/status`, {
+                method: 'PATCH',
+                body: JSON.stringify({ status: select.value, note: 'Aggiornamento stato da pannello admin' })
+              });
+              TicketApp.safeText(message, 'Stato aggiornato');
+            } catch (error) {
+              TicketApp.safeText(message, error.message);
+            }
+          });
+
+          li.appendChild(span);
+          li.appendChild(select);
+          li.appendChild(button);
+          ticketsEl.appendChild(li);
+        });
+      } catch (error) {
+        TicketApp.safeText(message, error.message);
+      }
+    }
+
+    load();
+  </script>
+</body>
+</html>
