@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="it">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Register</title></head>
+<body>
+  <h1>Registrazione</h1>
+  <form id="registerForm" autocomplete="off">
+    <label>Username <input id="username" maxlength="40" required></label><br>
+    <label>Password <input id="password" type="password" minlength="10" maxlength="128" required autocomplete="new-password"></label><br>
+    <button type="submit">Crea account</button>
+  </form>
+  <p id="message"></p>
+  <a href="/login.html">Vai al login</a>
+  <script src="/app.js"></script>
+  <script>
+    const form = document.getElementById('registerForm');
+    const message = document.getElementById('message');
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const username = document.getElementById('username').value.trim();
+      const password = document.getElementById('password').value;
+      if (!username || username.length > 40 || password.length < 10 || password.length > 128) {
+        TicketApp.safeText(message, 'Dati non validi');
+        return;
+      }
+      try {
+        await TicketApp.request('/api/auth/register', { method: 'POST', body: JSON.stringify({ username, password }) });
+        TicketApp.safeText(message, 'Registrazione completata');
+        form.reset();
+      } catch (error) {
+        TicketApp.safeText(message, error.message);
+      }
+    });
+  </script>
+</body>
+</html>

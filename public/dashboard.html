@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="it">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dashboard</title></head>
+<body>
+  <h1>Dashboard Ticket</h1>
+  <nav>
+    <a href="/new-ticket.html">Nuovo ticket</a>
+    <a href="/admin.html">Admin</a>
+    <button id="logoutBtn">Logout</button>
+  </nav>
+  <p id="welcome"></p>
+  <ul id="ticketList"></ul>
+  <script src="/app.js"></script>
+  <script>
+    TicketApp.requireAuth();
+    const welcome = document.getElementById('welcome');
+    const list = document.getElementById('ticketList');
+
+    async function load() {
+      try {
+        const me = await TicketApp.request('/api/auth/me');
+        TicketApp.safeText(welcome, `Utente: ${me.username} (${me.role})`);
+        const tickets = await TicketApp.request('/api/tickets');
+        list.innerHTML = '';
+        tickets.forEach((ticket) => {
+          const li = document.createElement('li');
+          const a = document.createElement('a');
+          a.href = `/ticket-detail.html?id=${ticket.id}`;
+          TicketApp.safeText(a, `#${ticket.id} - ${ticket.title} [${ticket.status}]`);
+          li.appendChild(a);
+          list.appendChild(li);
+        });
+      } catch (error) {
+        TicketApp.safeText(welcome, error.message);
+      }
+    }
+
+    document.getElementById('logoutBtn').addEventListener('click', async () => {
+      await TicketApp.request('/api/auth/logout', { method: 'POST' });
+      sessionStorage.removeItem('access_token');
+      window.location.href = '/login.html';
+    });
+
+    load();
+  </script>
+</body>
+</html>
